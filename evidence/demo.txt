@@ -1,0 +1,88 @@
+TaskTrack
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 5
+T10 | Plan meals | Personal | High | 2026-12-01 | In Progress OVERDUE
+T07 | Prepare lab notes | Study | High | 2026-12-01 | Pending OVERDUE
+T11 | Return library books | Personal | Medium | 2026-12-02 | Pending
+T08 | Revise statistics | Study | Medium | 2026-12-02 | In Progress
+T12 | Check inventory | Work | Low | 2026-12-09 | In Progress
+T09 | Draft project slides | Study | Low | 2026-12-09 | Pending
+T01 | Outline capstone | Study | High | 2026-11-17 | Completed
+T02 | Send meeting notes | Work | Medium | 2026-11-19 | Completed
+T04 | Review quiz answers | Study | High | 2026-11-30 | Completed
+T03 | Read chapter two | Study | Low | 2026-11-30 | Completed
+T05 | Book appointment | Personal | Medium | 2026-12-01 | Completed
+T06 | File weekly update | Work | Low | 2026-12-02 | Completed
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 6
+Total 12 | Completed 6 | Unfinished 6 | Overdue 2
+Completion rate 50.0%
+Weekly completions: {'2026-11-16': 2, '2026-11-23': 0, '2026-11-30': 4}
+Unfinished by category: {'Study': 3, 'Work': 1, 'Personal': 2, 'Other': 0}
+Charts saved in evidence/before
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 1
+Title: Practice piano
+Study/Work/Personal/Other: Personal
+High/Medium/Low: Low
+Due date (YYYY-MM-DD): 2026-02-30
+Action failed: Use a real due date in YYYY-MM-DD format.
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 1
+Title: Practice piano
+Study/Work/Personal/Other: Personal
+High/Medium/Low: Low
+Due date (YYYY-MM-DD): 2026-12-05
+Saved.
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 4
+Title or category contains: PIANO
+c571539a24c146fb8f3d8b2b9a1d8901 | Practice piano | Personal | Low | 2026-12-05 | Pending
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 0
+
+Reopened the saved file.
+TaskTrack
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 3
+Task ID: c571539a24c146fb8f3d8b2b9a1d8901
+Delete Practice piano? [y/N] y
+Saved.
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 2
+Task ID: T07
+Press Enter to keep the current value.
+Title [Prepare lab notes]: 
+Study/Work/Personal/Other [Study]: 
+High/Medium/Low [High]: 
+Due date (YYYY-MM-DD) [2026-12-01]: 
+Pending/In Progress/Completed [Pending]: Completed
+Saved.
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 6
+Total 12 | Completed 7 | Unfinished 5 | Overdue 1
+Completion rate 58.3%
+Weekly completions: {'2026-11-16': 2, '2026-11-23': 0, '2026-11-30': 5}
+Unfinished by category: {'Study': 2, 'Work': 1, 'Personal': 2, 'Other': 0}
+Charts saved in evidence/after
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 0
+
+Final restart.
+TaskTrack
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 5
+T10 | Plan meals | Personal | High | 2026-12-01 | In Progress OVERDUE
+T11 | Return library books | Personal | Medium | 2026-12-02 | Pending
+T08 | Revise statistics | Study | Medium | 2026-12-02 | In Progress
+T12 | Check inventory | Work | Low | 2026-12-09 | In Progress
+T09 | Draft project slides | Study | Low | 2026-12-09 | Pending
+T01 | Outline capstone | Study | High | 2026-11-17 | Completed
+T02 | Send meeting notes | Work | Medium | 2026-11-19 | Completed
+T04 | Review quiz answers | Study | High | 2026-11-30 | Completed
+T03 | Read chapter two | Study | Low | 2026-11-30 | Completed
+T07 | Prepare lab notes | Study | High | 2026-12-01 | Completed
+T05 | Book appointment | Personal | Medium | 2026-12-01 | Completed
+T06 | File weekly update | Work | Low | 2026-12-02 | Completed
+1 Add | 2 Update | 3 Delete | 4 Search | 5 Display | 6 Report | 0 Exit
+> 0

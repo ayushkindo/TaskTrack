@@ -1,0 +1,14 @@
+test_complete_and_reopen (test_tracker.TaskTests.test_complete_and_reopen) ... ok
+test_damaged_file_preserved (test_tracker.TaskTests.test_damaged_file_preserved) ... ok
+test_due_today (test_tracker.TaskTests.test_due_today) ... ok
+test_duplicate_titles_have_distinct_ids (test_tracker.TaskTests.test_duplicate_titles_have_distinct_ids) ... ok
+test_empty (test_tracker.TaskTests.test_empty) ... ok
+test_failed_save_preserves_previous_file (test_tracker.TaskTests.test_failed_save_preserves_previous_file) ... ok
+test_missing_file_add_search_restart_delete (test_tracker.TaskTests.test_missing_file_add_search_restart_delete) ... ok
+test_sample_metrics (test_tracker.TaskTests.test_sample_metrics) ... ok
+test_validation (test_tracker.TaskTests.test_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.009s
+
+OK
