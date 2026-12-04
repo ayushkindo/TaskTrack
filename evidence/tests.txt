@@ -9,6 +9,6 @@ test_sample_metrics (test_tracker.TaskTests.test_sample_metrics) ... ok
 test_validation (test_tracker.TaskTests.test_validation) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 0.009s
+Ran 9 tests in 0.011s
 
 OK

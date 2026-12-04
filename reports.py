@@ -1,57 +1,76 @@
-"""Aggregate task records with Pandas and export labelled vector charts."""
-from datetime import timedelta
+"""Count tasks with Pandas and draw four charts with Matplotlib."""
 import pandas as pd
-from reportlab.graphics import renderSVG
-from reportlab.graphics.shapes import Drawing, Line, Rect, String
-from reportlab.lib.colors import HexColor
-from tasks import CATEGORIES, overdue
-
-def analyze(rows, today):
-    frame = pd.DataFrame(rows, columns=["status", "completed_at", "category"])
-    done = frame.status.eq("Completed")
-    monday = today - timedelta(days=today.weekday())
-    weeks = [monday - timedelta(weeks=i) for i in (2, 1, 0)]
-    completed = frame.loc[done, "completed_at"].str.slice(0, 10)
-    weekly = [int(((completed >= w.isoformat()) &
-                   (completed <= min(w + timedelta(days=6), today).isoformat())).sum())
-              for w in weeks]
-    workload = frame.loc[~done, "category"].value_counts().reindex(CATEGORIES, fill_value=0)
-    return dict(total=len(rows), done=int(done.sum()), overdue=sum(overdue(t, today) for t in rows),
-                weekly=dict(zip([w.isoformat() for w in weeks], weekly)),
-                workload=workload.to_dict())
+from tasks import PRIORITIES, STATUSES
 
 
-def chart(path, title, subtitle, data, axis, color):
-    drawing = Drawing(640, 295)
-    def label(x, y, value, size=12, font="Helvetica", anchor="start"):
-        drawing.add(String(x, y, str(value), fontName=font, fontSize=size,
-                           textAnchor=anchor, fillColor=HexColor("#173348")))
-    drawing.add(Rect(0, 0, 640, 295, fillColor=HexColor("#f6f9fb"), strokeColor=None))
-    label(24, 257, title, 23, "Helvetica-Bold")
-    label(24, 232, subtitle)
-    label(24, 201, "Tasks", 10)
-    drawing.add(Line(48, 56, 604, 56, strokeColor=HexColor("#8196a2")))
-    peak = max(1, max(data.values()))
-    for i, (name, count) in enumerate(data.items()):
-        x = 48 + (i + 0.5) * 556 / len(data)
-        height = 116 * count / peak
-        drawing.add(Rect(x-28, 56, 56, height, fillColor=HexColor(color), strokeColor=None))
-        label(x, 64+height, count, 13, "Helvetica-Bold", "middle")
-        label(x, 37, name, anchor="middle")
-    label(326, 12, axis, 10, anchor="middle")
-    renderSVG.drawToFile(drawing, str(path))
+def analyze(tasks):
+    table = pd.DataFrame(tasks, columns=["category", "priority", "status", "completed_at"])
+    done = table[table["status"] == "Completed"]
+    categories = table["category"].value_counts().sort_index()
+    return {
+        "total": len(table),
+        "percent": 100 * len(done) / len(table) if len(table) else 0,
+        "status": table["status"].value_counts().reindex(STATUSES, fill_value=0),
+        "priority": table["priority"].value_counts().reindex(PRIORITIES, fill_value=0),
+        "category": categories,
+        "completed_by_category": done["category"].value_counts().reindex(categories.index, fill_value=0),
+        "dates": done["completed_at"].str.slice(0, 10).value_counts().sort_index(),
+    }
 
 
-def report(rows, today, directory):
-    s = analyze(rows, today)
-    total, done = s["total"], s["done"]
-    print(f"Total {total} | Completed {done} | Unfinished {total-done} | Overdue {s['overdue']}")
-    print(f"Completion rate {done/total:.1%}" if total else "No tasks yet.")
-    print("Weekly completions:", s["weekly"])
-    print("Unfinished by category:", s["workload"])
+def report(tasks):
+    counts = analyze(tasks)
+    print("PRODUCTIVITY REPORT")
+    print("Total tasks:", counts["total"])
+    for status, number in counts["status"].items():
+        print(f"{status}: {number}")
+    print(f"Completion percentage: {counts['percent']:.0f}%")
+    for label, key in [("All tasks by category", "category"),
+                       ("Completed by category", "completed_by_category"),
+                       ("Priority", "priority")]:
+        values = [f"{name} {number}" for name, number in counts[key].items()]
+        print(label + ": " + (", ".join(values) or "No tasks"))
+
+
+def charts(tasks, directory):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    counts = analyze(tasks)
+    figure, axes = plt.subplots(2, 2, figsize=(10, 7), layout="constrained")
+    status, category, priority, trend = axes.flat
+    status.set_title("Task status")
+    positive = counts["status"][counts["status"] > 0]
+    if len(positive):
+        status.pie(positive, labels=positive.index, autopct="%1.0f%%",
+                   colors=["#96cef0", "#edbd68", "#77c7a1"])
+    else:
+        status.text(0.5, 0.5, "No tasks yet", ha="center")
+    for axis, key, heading in [(category, "category", "Tasks by category"),
+                                (priority, "priority", "Tasks by priority")]:
+        data = counts[key]
+        bars = axis.bar(data.index, data.values, color="#3977a0")
+        axis.bar_label(bars)
+        axis.set(title=heading, ylabel="Tasks")
+        axis.yaxis.get_major_locator().set_params(integer=True)
+    daily = counts["dates"]
+    if len(daily):
+        dates = pd.to_datetime(daily.index)
+        trend.step(dates, daily.cumsum(), where="post", color="#21785f")
+        trend.plot(dates, daily.cumsum(), "o", color="#21785f")
+        from matplotlib.dates import AutoDateLocator, ConciseDateFormatter
+        locator = AutoDateLocator(minticks=2, maxticks=4, interval_multiples=False)
+        trend.xaxis.set_major_locator(locator)
+        trend.xaxis.set_major_formatter(ConciseDateFormatter(locator))
+    else:
+        trend.text(0.5, 0.5, "No completions yet", transform=trend.transAxes, ha="center")
+    trend.set(title="Task completions over time", xlabel="Completion date", ylabel="Total completed", ylim=(0, None))
+    trend.yaxis.get_major_locator().set_params(integer=True)
     directory.mkdir(parents=True, exist_ok=True)
-    chart(directory/"weekly.svg", "Weekly completions", f"Three calendar weeks through {today}",
-          s["weekly"], "Week beginning Monday", "#216e9b")
-    chart(directory/"workload.svg", "Unfinished workload", f"Pending and in-progress tasks as of {today}",
-          s["workload"], "Category", "#218474")
-    print(f"Charts saved in {directory}")
+    path = directory / "productivity.png"
+    try:
+        figure.savefig(path, dpi=125)
+    finally:
+        plt.close(figure)
+    print("Charts saved to", path)

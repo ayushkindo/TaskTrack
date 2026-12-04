@@ -19,13 +19,15 @@ class TaskTests(unittest.TestCase):
         self.rows = load(SAMPLE)
 
     def test_sample_metrics(self):
-        result = analyze(self.rows, REFERENCE)
-        self.assertEqual((result["total"], result["done"], result["overdue"]), (12, 6, 2))
-        self.assertEqual(list(result["weekly"].values()), [2, 0, 4])
-        self.assertEqual(result["workload"], {"Study": 3, "Personal": 2, "Work": 1, "Other": 0})
+        result = analyze(self.rows)
+        self.assertEqual(result["total"], 5)
+        self.assertEqual(result["percent"], 40)
+        self.assertEqual(result["status"].to_dict(), {"Pending": 2, "In Progress": 1, "Completed": 2})
+        self.assertEqual(result["priority"].tolist(), [2, 2, 1])
+        self.assertEqual(result["completed_by_category"]["Academic"], 2)
 
     def test_empty(self):
-        self.assertEqual(sum(analyze([], REFERENCE)["weekly"].values()), 0)
+        self.assertEqual(analyze([])["percent"], 0)
 
     def test_validation(self):
         for field, value in (("title", " "), ("due_date", "2026-02-30"),
@@ -39,14 +41,11 @@ class TaskTests(unittest.TestCase):
         self.assertTrue(overdue(task, date(2026, 12, 3)))
 
     def test_complete_and_reopen(self):
-        with patch("tasks.timestamp", return_value="2026-12-02T10:00:00"):
-            self.rows[6] = edit(self.rows[6], status="Completed")
-        result = analyze(self.rows, REFERENCE)
-        self.assertEqual((result["done"], result["workload"]["Study"]), (7, 2))
-        self.assertEqual(list(result["weekly"].values()), [2, 0, 5])
-        self.rows[6] = edit(self.rows[6], status="Pending")
-        self.assertIsNone(self.rows[6]["completed_at"])
-        self.test_sample_metrics()
+        self.rows[1] = edit(self.rows[1], status="Completed")
+        self.assertEqual(analyze(self.rows)["percent"], 60)
+        self.rows[1] = edit(self.rows[1], status="Pending")
+        self.assertIsNone(self.rows[1]["completed_at"])
+        self.assertEqual(analyze(self.rows)["percent"], 40)
 
     def test_duplicate_titles_have_distinct_ids(self):
         a, b = [create("Quiz", "Study", "Medium", "2026-12-02") for _ in range(2)]
@@ -62,7 +61,7 @@ class TaskTests(unittest.TestCase):
         with TemporaryDirectory() as d:
             path = Path(d)/"tasks.json"
             self.assertEqual(load(path), [])
-            _, output = self.session(path, ["1","Practice scales","Personal","Low","2026-12-02",
+            _, output = self.session(path, ["1","Practice scales","Piano","Personal","Low","2026-12-02","Completed",
                                             "4","SCALES","0"])
             self.assertIn("Practice scales", output)
             uid = load(path)[0]["id"]
@@ -86,5 +85,5 @@ class TaskTests(unittest.TestCase):
             with patch.object(Path, "replace", side_effect=OSError("write failed")):
                 _, output = self.session(path, ["3","T01","y","5","0"])
             self.assertIn("write failed", output)
-            self.assertIn("Outline capstone", output)
+            self.assertIn("Complete Python assignment", output)
             self.assertEqual(load(path), self.rows)

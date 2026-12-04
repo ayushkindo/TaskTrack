@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from uuid import uuid4
 
-CATEGORIES = ("Study", "Work", "Personal", "Other")
+CATEGORIES = ("Academic", "Personal", "Project", "Other", "Study", "Work")
 PRIORITIES = ("High", "Medium", "Low")
 STATUSES = ("Pending", "In Progress", "Completed")
 
@@ -15,6 +15,9 @@ def validate(task):
     for field in ("id", "title", "created_at", "due_date"):
         if not isinstance(task.get(field), str) or not task[field].strip():
             raise ValueError(f"{field} must contain text.")
+    task.setdefault("description", "")  # Older saved tasks have no description.
+    if not isinstance(task["description"], str):
+        raise ValueError("Description must be text.")
     for field, choices in (("category", CATEGORIES), ("priority", PRIORITIES),
                            ("status", STATUSES)):
         if task.get(field) not in choices:
@@ -37,10 +40,10 @@ def validate(task):
     return task
 
 
-def create(title, category, priority, due_date):
-    return validate(dict(id=uuid4().hex, title=title.strip(), category=category,
-                         priority=priority, due_date=due_date, status="Pending",
-                         created_at=timestamp(), completed_at=None))
+def create(title, category, priority, due_date, description="", status="Pending"):
+    return validate(dict(id=uuid4().hex[:12], title=title.strip(), category=category,
+                         priority=priority, due_date=due_date, status=status, description=description,
+                         created_at=timestamp(), completed_at=timestamp() if status == "Completed" else None))
 
 
 def edit(task, **changes):

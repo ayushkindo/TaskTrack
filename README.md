@@ -1,41 +1,27 @@
 # TaskTrack
-
-TaskTrack is a single-user command-line productivity tracker. Manage tasks and generate reports from the same JSON file in one application.
+A first-semester BCA Python project for planning daily tasks and checking progress.
 
 ## Run
+Use Python 3.12. From the folder containing main.py, run:
 
-Extract the ZIP, open a terminal inside TaskTrack, and use Python 3.12. Create a virtual environment with `python -m venv .venv`. Activate it with `source .venv/bin/activate` on macOS/Linux or `.venv\Scripts\activate.bat` in Windows Command Prompt. Then run:
+    python -m pip install -r requirements.txt
+    python main.py --sample
 
-```sh
-python -m pip install -r requirements.txt
-python main.py --sample
-```
+The first run copies five example tasks into data/tasks.json. Later sessions open your saved tasks. For a separate blank list, run `python main.py --data my_tasks.json`. Use one session per file.
 
-The sample flag copies 12 fictional records into a new data file on first launch. Existing records are preserved. For a separate empty tracker, run `python main.py --data data/personal.json`. Use one session per data file. Paths are relative to the current directory.
+## Try it
+1. Enter 5 to list the records and their IDs.
+2. Enter 6 for the report. The sample starts with five tasks and two completed (40%).
+3. Enter 2 and select T02. Keep each detail by pressing Enter and change its status to Completed.
+4. Enter 6 again. Three of five tasks are now completed (60%).
+5. Enter 7 and open charts/productivity.png to see the four charts. Enter 0 to exit.
 
-## Demonstrate the project
+Use 1 to add, 3 to delete and 4 to search. Type choices as shown at the prompts. Priority orders tasks with the same deadline. Each task has one status: Pending (not started), In Progress (started) or Completed (finished).
 
-1. Choose **5 Display**. Look at task T07, “Prepare lab notes”.
-2. Choose **6 Report**. Open charts/weekly.svg and charts/workload.svg in a browser.
-3. Choose **2 Update**, enter T07, press Enter for the first four fields, and type **Completed** at the status prompt.
-4. Choose **6 Report** again. Completion rises from 6/12 to 7/12. Study's unfinished count falls from 3 to 2. The reports are regenerated on each run.
-5. Choose **0 Exit**, restart with the same data path, and display the saved record.
+## Files
+- main.py handles the menu. tasks.py checks task details, and storage.py reads and writes JSON.
+- reports.py uses Pandas to count tasks and Matplotlib to draw the charts.
+- samples/tasks.json contains the five fictional records. The evidence folder contains the sample charts, a terminal screenshot, a demo transcript and test results.
+- [Read the illustrated project report](TaskTrack-Capstone-Report.pdf) or [short summary](REPORT.md).
 
-Use **1 Add**, **3 Delete**, and **4 Search** to manage other tasks. Search matches any part of a title or category, ignoring case. Copy the full ID from Display for updates and deletion. Category, priority and status use the spelling shown in the prompts.
-
-The sample is dated around 2 December 2026. Weekly results cover the current week through today and the two preceding Monday–Sunday weeks. Later runs show the corresponding later window. The evidence folder preserves the original demonstration.
-
-## Files and verification
-
-| File or directory | Purpose |
-|---|---|
-| main.py | One entry point, menu, validation feedback and save flow |
-| tasks.py | Task fields, priority order and status transitions |
-| storage.py | JSON validation and single-file atomic replacement |
-| reports.py | Pandas summaries and ReportLab SVG charts |
-| samples/tasks.json | Reusable sample records |
-| tests/test_tracker.py | Automated checks |
-| evidence/ | Actual demo trace, test output, charts before and after completion |
-| REPORT.md | Design, test outcomes, interpretation and limitations |
-
-Run `python -m unittest discover -s tests -v` from this directory. Tests use temporary data files.
+Run the tests with `python -m unittest discover -s tests -v`.
